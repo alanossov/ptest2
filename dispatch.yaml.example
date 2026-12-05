@@ -1,0 +1,43 @@
+# Template for dispatch.yaml (gitignored — holds the real API key).
+# Copy to dispatch.yaml and fill in the key.
+server: "http://cairn-server:8000"
+
+runtime:
+  interval: 3
+  max_workers: 8
+  max_running_projects: 3
+  max_project_workers: 4
+  healthcheck_timeout: 20
+  prompt_group: "default"
+
+tasks:
+  bootstrap:
+    timeout: 300
+    conclude_timeout: 90
+  reason:
+    timeout: 300
+    max_intents: 2
+  explore:
+    timeout: 300
+    conclude_timeout: 90
+
+container:
+  image: "ghcr.io/oritera/cairn-worker-container@sha256:d90d40b7c634b8d5dc9464e04b863a185b9efe964ffd2b246f6e5cbc2a2ef053"
+  network_mode: "host"
+  completed_action: "stop"
+
+workers:
+  # Featherless.ai via the pi driver (OpenAI-compatible). pi appends the path to
+  # baseUrl itself, so /v1 must be included. DeepSeek-V4.1-Flash is the configured
+  # model and was confirmed available against Featherless /v1/models on 2026-12-05.
+  - name: "pi_featherless_deepseek-v4.1-flash"
+    type: "pi"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 0
+    env:
+      PI_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash"
+      PI_BASE_URL: "https://api.featherless.ai/v1"
+      PI_API_KEY: "sk-xxx"                       # from renako/secrets/hermes.env
+      PI_PROVIDER_API: "openai-completions"
+      PI_MODEL_CONTEXT_WINDOW: "262144"

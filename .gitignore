@@ -1,0 +1,6 @@
+.env
+dispatch.yaml
+data/ingest/*
+data/code/*
+data/cairn/*
+!data/**/.gitkeep
