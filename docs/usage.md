@@ -10,7 +10,7 @@ The real API key is already present in the gitignored `dispatch.yaml`. Do not co
 ## 1. Start and verify
 
 ```sh
-cd /home/aleks/data/projects/personal/repos/ptest
+cd /home/aleks/data/projects/personal/repos/ptest2
 docker pull ghcr.io/oritera/cairn-worker-container@sha256:d90d40b7c634b8d5dc9464e04b863a185b9efe964ffd2b246f6e5cbc2a2ef053
 docker compose build --pull
 docker compose up -d

