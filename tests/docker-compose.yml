@@ -1,0 +1,7 @@
+services:
+  juice-shop:
+    image: bkimminich/juice-shop
+    container_name: juice
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND}:${HOST_PORT}:3000"
