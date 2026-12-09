@@ -213,7 +213,47 @@ nuclei -u https://app.example.test -severity info,low -rate-limit 10 -concurrenc
 
 Use these as examples, not an authorization policy. For automated runs, put the approved tool sequence and rate limits in project hints. Keep output in `/home/kali/workspace` and reference raw files from Cairn facts.
 
-## 5. Cairn CLI inside the app containers
+## 5. Switch the LLM model
+
+`dispatch.yaml` carries one active worker plus commented alternatives. To switch:
+
+1. Comment the active worker line under `workers:`.
+2. Uncomment one alternative line.
+3. Restart the dispatcher:
+
+```sh
+docker compose restart cairn-dispatcher
+```
+
+Verify the new model before scheduling work:
+
+```sh
+docker compose run --rm --no-deps cairn-dispatcher \
+  uv run cairn dispatch --config dispatch.yaml --startup-healthcheck-only
+```
+
+Catalog (Featherless, checked 2026-12-09; in/out = USD per 1M tokens):
+
+| Model | Vision | In | Out | Context |
+|---|---|---|---|---|
+| `zai-org/GLM-5.3-Flash` | yes | 0.15 | 0.5 | 262144 |
+| `Qwen/Qwen3.8-Flash-Next` | yes | 0.15 | 0.5 | 262144 |
+| `MiniMaxAI/MiniMax-M3.1-Flash` | yes | 0.15 | 0.6 | 1048576 |
+| `deepseek-ai/DeepSeek-V4.1-Flash-1017` | no | 0.225 | 0.9 | 262144 |
+| `Qwen/Qwen3.8-27B` | yes | 0.4 | 3 | 262144 |
+| `Qwen/Qwen3.8-2.4T-A95B` | no | 1 | 4 | 262144 |
+| `zai-org/GLM-5.3` | no | 1.4 | 4.4 | 262144 |
+| `moonshotai/Kimi-K3` | yes | 3 | 15 | 262144 |
+| `deepseek-ai/DeepSeek-V4.1-Flash` | no | 0.3 | 1.2 | 262144 |
+
+Notes:
+
+- `Qwen/Qwen3.8-2.4T-A95B` is not listed in `/v1/models` but serves `/v1/chat/completions`; it was verified live.
+- Featherless does not flag `tool_use` for `deepseek-ai/DeepSeek-V4.1-Flash-1017`, but it does emit `tool_calls` — verified live.
+- Upstream v0.2.1's pi driver sends no `max_tokens`; pi defaults to 16384 output tokens regardless of the model's own limit.
+- `Qwen/Qwen3.8-27B` costs 2 Featherless concurrency units instead of 4, so its worker uses `max_running: 4`.
+
+## 6. Cairn CLI inside the app containers
 
 The v0.2.1 CLI only manages the server and dispatcher; it does not create projects.
 
@@ -234,7 +274,7 @@ docker compose start cairn-dispatcher
 
 Do not run a second dispatcher alongside the normal one: upstream v0.2.1 assumes one dispatcher instance.
 
-## 6. Operational cautions
+## 7. Operational cautions
 
 - Use Cairn only on systems you own or have explicit written permission to test.
 - Keep the API bound to localhost. It has no authentication; do not expose port 8000 to an untrusted network.

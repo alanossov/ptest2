@@ -1,0 +1,16 @@
+[*] throwaway pubkey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP ...
+[+] unauthenticated full-admin console up
+[*] checking file namespace + import capability (read-only)
+/file print/file print
+Columns: NAME, TYPE, SIZE, LAST-MODIFIED
+# NAME                      TYPE                  SIZE     LAST-MODIFIED      
+0 wg                        file                  89       2026-12-07 22:06:27
+1 usb1                      read-only mountpoint           2026-06-02 11:50:41
+2 usb1-part1                read-only mountpoint           2026-06-02 11:50:41
+3 flash                     disk                           2026-06-10 02:50:18
+4 flash/skins               directory                      1970-01-01 02:00:14
+5 flash/hEX-20260610-0350.  backup                32.
+/system resource print[0@hEX] > /system resource print
+                   uptime: 8w4d7h33m32s       
+                  version: 7.23.1 (stable)    
+               build-time: 2026-06-02 09:25:16

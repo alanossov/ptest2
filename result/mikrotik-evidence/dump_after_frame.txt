@@ -1,0 +1,8 @@
+[1] -2: AuthenticationException
+[2] rekey OK
+[3] chan: <paramiko.Channel 0 (open) window=2621440 -> <paramiko.Transport at 0x1c3e70e0 (cipher aes128-ctr, 128 bits) (active; 1 open channel(s))>>
+[4] shell invoked
+[5] pre-frame bytes (0): b''
+[6] frame sent
+[7] post-frame bytes (39):
+b'0^@4294967295^@\r\x1b[9999B\r\x1b[9999B\x1bZ  \x1b[6n'

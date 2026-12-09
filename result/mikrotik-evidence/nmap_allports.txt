@@ -1,0 +1,17 @@
+# Nmap 7.99 scan initiated Thu Dec 10 04:24:52 2026 as: /tmp/nm -sT -Pn -p 53,80,443,2000,2222,8291,8728,8729,8080,8443 -oN nmap_allports.txt 10.5.0.1
+Nmap scan report for router.lan (10.5.0.1)
+Host is up (0.0047s latency).
+
+PORT     STATE  SERVICE
+53/tcp   open   domain
+80/tcp   closed http
+443/tcp  closed https
+2000/tcp closed cisco-sccp
+2222/tcp open   EtherNetIP-1
+8080/tcp closed http-proxy
+8291/tcp open   winbox
+8443/tcp closed https-alt
+8728/tcp closed unknown
+8729/tcp closed unknown
+
+# Nmap done at Thu Dec 10 04:24:52 2026 -- 1 IP address (1 host up) scanned in 0.03 seconds

@@ -1,0 +1,39 @@
+
+=====  /user ssh-keys print  =====
+/user ssh-keys print[0@hEX] > /user ssh-keys print
+
+[0@hEX] > 
+
+=====  /system resource print  =====
+/system resource print[0@hEX] > /system resource print
+                   uptime: 8w4d7h33m11s       
+                  version: 7.23.1 (stable)    
+               build-time: 2026-06-02 09:25:16
+         factory-software: 6.46.4             
+              free-memory: 191.1MiB           
+             total-memory: 256.0MiB           
+                      cpu: MIPS 1004Kc V2.15  
+                cpu-count: 4                  
+            cpu-frequency: 880MHz             
+                 cpu-load: 4%                 
+           free-hdd-space: 4.8MiB             
+          total-hdd-space: 16.0MiB            
+  write-sect-since-reboot: 255718             
+         write-sect-total: 256744             
+        architecture-name: mmips              
+               board-name: hEX S              
+                 platform: MikroTik           
+[0@hEX] > 
+
+=====  /user print detail  =====
+/user print detail[0@hEX] > /user print detail
+Flags: E - EXPIRED; X - DISABLED 
+ 0    ;;; system default user
+      name="admin" group=full inactivity-timeout=10m inactivity-policy=none 
+      address="" last-logged-in=2026-12-09 17:15:09 
+[0@hEX] > 
+
+===== /user ssh-keys import (usage only, read) =====
+/user ssh-keys import ?[0@hEX] > /user ssh-keys import ?
+expected end of command (line 1 column 23)
+[0@hEX] > 

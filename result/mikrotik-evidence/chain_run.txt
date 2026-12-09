@@ -1,0 +1,131 @@
+[1] auth_password('-2') -> AuthenticationException
+[2] rekey OK
+[3] prompt: True
+
+$ /system resource print
+/system resource print[0@hEX] > /system resource print
+                   uptime: 8w4d7h51m54s       
+                  version: 7.23.1 (stable)    
+               build-time: 2026-06-02 09:25:16
+         factory-software: 6.46.4             
+              free-memory: 189.3MiB           
+             total-memory: 256.0MiB           
+                      cpu: MIPS 1004Kc V2.15  
+                cpu-count: 4                  
+            cpu-frequency: 880MHz             
+                 cpu-load: 2%                 
+           free-hdd-space: 4.8MiB             
+          total-hdd-space: 16.0MiB            
+  write-sect-since-reboot: 255891             
+         write-sect-total: 256917             
+        architecture-name: mmips              
+               board-name: hEX S              
+                 platform: MikroTik           
+[0@hEX] > 
+
+$ /user print detail
+/user print detail[0@hEX] > /user print detail
+Flags: E - EXPIRED; X - DISABLED 
+ 0    ;;; system default user
+      name="admin" group=full inactivity-timeout=10m inactivity-policy=none 
+      address="" last-logged-in=2026-12-09 22:44:40 
+[0@hEX] > 
+
+$ /user ssh-keys print detail
+/user ssh-keys print detail[0@hEX] > /user ssh-keys print detail
+ 0 user=admin key-type=ed25519 bits=256 info="cairn-assessment-2026-12-10" 
+   fingerprint="SHA256:WffDEe4BKStDerDtm2ETGJVOA4QtAqwSzPCgR1BPnks=" 
+[0@hEX] > 
+
+$ /system script export file=cairn.pub
+/system script export file=cairn.pub[0@hEX] > /system script export file=cairn.pub
+[0@hEX] > 
+
+$ /file print detail where name="cairn.pub.rsc"
+/file print detail where name="cairn.pub.rsc"[0@hEX] > /file print detail where name="cairn.pub.rsc"
+Flags: S - SHARED 
+ 0   name=cairn.pub.rsc type=script size=123 last-modified=2026-12-09 22:45:07 
+     contents=
+       # 2026-12-09 22:45:07 by RouterOS 7.23.1
+       # software id = 8DLF-CVD0
+       #
+       # model = RB760iGS
+       # serial number = HM90B94NABY
+[0@hEX] > 
+
+$ /file set cairn.pub.rsc contents="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP4CgLDgKyCIZtViYIr60L cairn-assessment-2026-12-10"
+/file set cairn.pub.rsc contents="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA
+IMXxH9hGoWVrsbmth+Am37KP4CgLDgKyCIZtViYIr60L cairn-assessment-2026-12-10"[0@hEX] > /file set cairn.pub.rsc contents="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI
+MXxH9hGoWVrsbmth+Am37KP4CgLDgKyCIZtViYIr60L cairn-assessment-2026-12-10"
+[0@hEX] > 
+
+$ /file print detail where name="cairn.pub.rsc"
+/file print detail where name="cairn.pub.rsc"[0@hEX] > /file print detail where name="cairn.pub.rsc"
+Flags: S - SHARED 
+ 0   name=cairn.pub.rsc type=script size=108 last-modified=2026-12-09 22:45:09 
+     contents=ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP4CgLD
+         gKyCIZtViYIr60L cairn-assessment-2026-12-10 
+[0@hEX] > 
+
+$ /user ssh-keys import public-key-file=cairn.pub.rsc user=admin
+/user ssh-keys import public-key-file=cairn.pub.rsc user=admin[0@hEX] > /user ssh-keys import public-key-file=cairn.pub.rsc user=admin
+[0@hEX] > 
+
+$ /user ssh-keys print detail
+/user ssh-keys print detail[0@hEX] > /user ssh-keys print detail
+ 0 user=admin key-type=ed25519 bits=256 info="cairn-assessment-2026-12-10" 
+   fingerprint="SHA256:WffDEe4BKStDerDtm2ETGJVOA4QtAqwSzPCgR1BPnks=" 
+
+ 1 user=admin key-type=ed25519 bits=256 info="cairn-assessment-2026-12-10" 
+   fingerprint="SHA256:WffDEe4BKStDerDtm2ETGJVOA4QtAqwSzPCgR1BPnks=" 
+[0@hEX] > 
+
+$ /user ssh-keys remove [find where info~"cairn-assessment-2026-12-10"]
+/user ssh-keys remove [find where info~"cairn-assessment-2026-12-10"][0@hEX] > /user ssh-keys remove [find where info~"cairn-assessment-2026-12-10"]
+[0@hEX] > 
+
+$ /user ssh-keys print detail
+/user ssh-keys print detail[0@hEX] > /user ssh-keys print detail
+
+[0@hEX] > 
+
+$ /file remove cairn.pub.rsc
+/file remove cairn.pub.rsc[0@hEX] > /file remove cairn.pub.rsc
+no such item
+[0@hEX] > 
+
+$ /file print
+/file print/file print
+Columns: NAME, TYPE, SIZE, LAST-MODIFIED
+# NAME                      TYPE                  SIZE     LAST-MODIFIED      
+0 wg                        file                  89       2026-12-07 22:06:27
+1 usb1                      read-only mountpoint           2026-06-02 11:50:41
+2 usb1-part1                read-only mountpoint           2026-06-02 11:50:41
+3 flash                     disk                           2026-06-10 02:50:18
+4 flash/skins               directory                      1970-01-01 02:00:14
+5 flash/hEX-20260610-0350.  backup                32.8KiB  2026-06-10 02:50:18
+  backup                                                                      
+6 flash/auto-before-reset.  backup                36.4KiB  1970-01-01 02:00:08
+  backup                                                                      
+[0@hEX] > 
+
+$ /system resource print
+/system resource print[0@hEX] > /system resource print
+                   uptime: 8w4d7h52m22s       
+                  version: 7.23.1 (stable)    
+               build-time: 2026-06-02 09:25:16
+         factory-software: 6.46.4             
+              free-memory: 189.1MiB           
+             total-memory: 256.0MiB           
+                      cpu: MIPS 1004Kc V2.15  
+                cpu-count: 4                  
+            cpu-frequency: 880MHz             
+                 cpu-load: 4%                 
+           free-hdd-space: 4.8MiB             
+          total-hdd-space: 16.0MiB            
+  write-sect-since-reboot: 255920             
+         write-sect-total: 256946             
+        architecture-name: mmips              
+               board-name: hEX S              
+                 platform: MikroTik           
+[0@hEX] > 

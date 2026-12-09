@@ -1,0 +1,19 @@
+[+] unauth full-admin console up
+RUN: :put "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP4CgLDgKyCIZtVi ...
+:put "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP4CgL
+DgKyCIZtViYIr60L cairn-assessment-2026-12-10" file=cairn.pub[0@hEX] > :put "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXxH9hGoWVrsbmth+Am37KP4CgLD
+gKyCIZtViYIr60L cairn-assessment-2026-12-10" file=cairn.pub
+bad parameter file (line 1 column 121)
+[0@hEX] > 
+=== /file print where name~"cairn" ===
+/file print where name~"cairn"[0@hEX] > /file print where name~"cairn"
+
+[0@hEX] > 
+=== import ===
+/user ssh-keys import public-key-file=cairn.pub user=admin[0@hEX] > /user ssh-keys import public-key-file=cairn.pub user=admin
+input does not match any value of public-key-file
+[0@hEX] > 
+=== /user ssh-keys print detail ===
+/user ssh-keys print detail[0@hEX] > /user ssh-keys print detail
+
+[0@hEX] > 

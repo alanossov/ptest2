@@ -1,0 +1,14 @@
+# Nmap 7.99 scan initiated Thu Dec 10 04:22:49 2026 as: /tmp/nm -sT -Pn -sV --version-light -p 8291 -oN nmap_8291.txt 10.5.0.1
+Nmap scan report for router.lan (10.5.0.1)
+Host is up (0.0027s latency).
+
+PORT     STATE SERVICE VERSION
+8291/tcp open  winbox?
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port8291-TCP:V=7.99%I=2%D=12/10%Time=6B19B8A4%P=x86_64-pc-linux-gnu%r(M
+SF:ikroTik_Winbox,33,"1\x06\[f\xed\xfb\x1f\x1c\x90\xc6Q\xe1\xc3\x7f\xb0wA\
+SF:xc2\xda\x06\)\x87\xb8\x1e\xbf\xf0t`97\xdcw'\x97\0\xac/Q\xcdL\x19\x86\xf
+SF:d\xf8\)m\x1d~\x9c\xbb!");
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Thu Dec 10 04:23:25 2026 -- 1 IP address (1 host up) scanned in 36.19 seconds

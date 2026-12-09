@@ -26,18 +26,44 @@ container:
   network_mode: "host"
   completed_action: "stop"
 
+# Shared by every worker. The dispatcher does NOT interpolate ${VAR},
+# so the key stays literal here.
+common_env:
+  PI_BASE_URL: "https://api.featherless.ai/v1"
+  PI_API_KEY: "sk-xxx"                       # from renako/secrets/hermes.env
+  PI_PROVIDER_API: "openai-completions"
+
 workers:
   # Featherless.ai via the pi driver (OpenAI-compatible). pi appends the path to
-  # baseUrl itself, so /v1 must be included. DeepSeek-V4.1-Flash is the configured
-  # model and was confirmed available against Featherless /v1/models on 2026-12-05.
-  - name: "pi_featherless_deepseek-v4.1-flash"
-    type: "pi"
-    task_types: [bootstrap, reason, explore]
-    max_running: 2
-    priority: 0
-    env:
-      PI_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash"
-      PI_BASE_URL: "https://api.featherless.ai/v1"
-      PI_API_KEY: "sk-xxx"                       # from renako/secrets/hermes.env
-      PI_PROVIDER_API: "openai-completions"
-      PI_MODEL_CONTEXT_WINDOW: "262144"
+  # baseUrl itself, so /v1 must be included.
+  #
+  # MODEL SELECTION: exactly one worker must be active. To switch models, comment
+  # the active line and uncomment another one, then restart the dispatcher:
+  #   docker compose restart cairn-dispatcher
+  #
+  # Catalog (checked against Featherless /v1/models and /v1/chat/completions on 2026-12-09;
+  # "vision" = image input, in/out = USD per 1M tokens, ctx = context window):
+  #   GLM 5.3 Flash         zai-org/GLM-5.3-Flash              vision  in 0.15  out 0.5   ctx 262144
+  #   Qwen 3.8 Flash Next  Qwen/Qwen3.8-Flash-Next           vision  in 0.15  out 0.5   ctx 262144
+  #   MiniMax M3.1 Flash   MiniMaxAI/MiniMax-M3.1-Flash       vision  in 0.15  out 0.6   ctx 1048576  maxOutput 131072
+  #   DeepSeek V4.1 Flash  deepseek-ai/DeepSeek-V4.1-Flash-1017  in 0.225 out 0.9   ctx 262144
+  #   Qwen 3.8 27B         Qwen/Qwen3.8-27B                  vision  in 0.4   out 3     ctx 262144  (2 concurrency units, not 4)
+  #   Qwen 3.8 2.4T        Qwen/Qwen3.8-2.4T-A95B                  in 1     out 4     ctx 262144  (not listed in /v1/models, but serves chat/completions)
+  #   GLM 5.3              zai-org/GLM-5.3                          in 1.4   out 4.4   ctx 262144
+  #   Kimi K3              moonshotai/Kimi-K3                 vision  in 3     out 15    ctx 262144
+  #   DeepSeek V4.1 Flash  deepseek-ai/DeepSeek-V4.1-Flash           in 0.3   out 1.2   ctx 262144
+  #
+  # Tool calls were verified live for every model above, including
+  # deepseek-ai/DeepSeek-V4.1-Flash-1017 (Featherless does not flag tool_use for it).
+  #
+  # Active:
+  - {name: "pi_featherless_deepseek-v4.1-flash", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # Alternatives (uncomment exactly one):
+  # - {name: "pi_featherless_glm-5.3-flash", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "zai-org/GLM-5.3-Flash", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_qwen3.8-flash-next", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "Qwen/Qwen3.8-Flash-Next", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_minimax-m3.1-flash", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "MiniMaxAI/MiniMax-M3.1-Flash", PI_MODEL_CONTEXT_WINDOW: "1048576"}}
+  # - {name: "pi_featherless_deepseek-v4.1-flash-1017", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash-1017", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_qwen3.8-27b", type: "pi", task_types: [bootstrap, reason, explore], max_running: 4, priority: 0, env: {PI_MODEL: "Qwen/Qwen3.8-27B", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_qwen3.8-2.4t", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "Qwen/Qwen3.8-2.4T-A95B", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_glm-5.3", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "zai-org/GLM-5.3", PI_MODEL_CONTEXT_WINDOW: "262144"}}
+  # - {name: "pi_featherless_kimi-k3", type: "pi", task_types: [bootstrap, reason, explore], max_running: 2, priority: 0, env: {PI_MODEL: "moonshotai/Kimi-K3", PI_MODEL_CONTEXT_WINDOW: "262144"}}

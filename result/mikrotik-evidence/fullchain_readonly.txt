@@ -1,0 +1,6 @@
+[1] -2 auth: AuthenticationException
+[2] pre-auth rekey: OK
+[3] session channel opened without auth OK
+[4] fd-2 policy frame sent
+[5] RouterOS prompt: False
+FULLCHAIN: NO PROMPT

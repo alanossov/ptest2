@@ -1,0 +1,12 @@
+# Nmap 7.99 scan initiated Thu Dec 10 04:23:32 2026 as: /tmp/nm -sT -Pn -p 80,443,8080,8443,8291 -oN nmap_web.txt 10.5.0.1
+Nmap scan report for router.lan (10.5.0.1)
+Host is up (0.0030s latency).
+
+PORT     STATE  SERVICE
+80/tcp   closed http
+443/tcp  closed https
+8080/tcp closed http-proxy
+8291/tcp open   winbox
+8443/tcp closed https-alt
+
+# Nmap done at Thu Dec 10 04:23:32 2026 -- 1 IP address (1 host up) scanned in 0.02 seconds

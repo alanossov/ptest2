@@ -1,0 +1,41 @@
+{
+  "tool": "mikrotrick_check",
+  "cve": "CVE-2026-67279",
+  "target": "10.5.0.1:2222",
+  "timestamp_utc": "2026-12-09T20:24:39.363494+00:00",
+  "banner": "SSH-2.0-ROSSSH",
+  "baseline": {
+    "name": "baseline_no_rekey",
+    "connected": true,
+    "banner": "",
+    "rekey_attempted": false,
+    "rekey_ok": false,
+    "rekey_error": "",
+    "channel_attempted": true,
+    "channel_opened": false,
+    "channel_error": "SSHException: Unable to open channel.",
+    "server_disconnect": "",
+    "console_output": "",
+    "notes": [
+      "negotiated host key: ssh-rsa"
+    ]
+  },
+  "rekey_test": {
+    "name": "rekey_then_channel",
+    "connected": true,
+    "banner": "",
+    "rekey_attempted": true,
+    "rekey_ok": true,
+    "rekey_error": "",
+    "channel_attempted": true,
+    "channel_opened": true,
+    "channel_error": "",
+    "server_disconnect": "",
+    "console_output": "",
+    "notes": []
+  },
+  "verdict": "VULNERABLE",
+  "verdict_ar": "مُصاب — تجاوز المصادقة مؤكَّد على هذا الجهاز",
+  "rationale": "بعد إعادة التفاوض قبل المصادقة، قبل الخادم فتح قناة جلسة رغم غياب المصادقة — وهذا هو سلوك CVE-2026-67279 على بناء غير مُرقَّع.",
+  "safety": "non-destructive; no accounts created; no files written; no persistence"
+}

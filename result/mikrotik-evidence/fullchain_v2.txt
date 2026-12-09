@@ -1,0 +1,42 @@
+[1] -2: AuthenticationException
+[2] rekey OK
+[3] shell invoked, no auth
+[4] frame sent
+[5] answered cursor query
+[5] answered cursor query
+[5] answered cursor query
+[5] answered cursor query
+[5] answered cursor query
+[5] answered cursor query
+[5] answered cursor query
+[6] prompt found: True
+[6b] tail: b'critical login failure for user -2 from 10.5.0.2\r\n7 via ssh\r\n2026-12-09 22:25:51 system,error,critical login failure for user -2 from 10.5.0.2\r\n7 via ssh\r\n\r\r\r\x1b[9999B\x1b[K[\x1b[m\x1b[36m0\x1b[m@\x1b[m\x1b[32mhEX\x1b[m] > '
+
+===== CMD: /system resource print =====
+/system resource print[0@hEX] > /system resource print
+                   uptime: 8w4d7h32m53s       
+                  version: 7.23.1 (stable)    
+               build-time: 2026-06-02 09:25:16
+         factory-software: 6.46.4             
+              free-memory: 191.2MiB           
+             total-memory: 256.0MiB           
+                      cpu: MIPS 1004Kc V2.15  
+                cpu-count: 4                  
+            cpu-frequency: 880MHz             
+                 cpu-load: 4%                 
+           free-hdd-space: 4.8MiB             
+          total-hdd-space: 16.0MiB            
+  write-sect-since-reboot: 255703             
+         write-sect-total: 256729             
+        architecture-name: mmips              
+               board-name: hEX S              
+                 platform: MikroTik           
+[0@hEX] > 
+
+===== CMD: /user print =====
+/user print/user print
+Columns: NAME, GROUP, LAST-LOGGED-IN, INACTIVITY-POLICY
+# NAME   GROUP  LAST-LOGGED-IN       INACTIVITY-POLICY
+;;; system default user
+0 admin  full   2026-12-09 17:15:09  none             
+[0@hEX] > 

@@ -1,0 +1,10 @@
+# Nmap 7.99 scan initiated Thu Dec 10 04:22:48 2026 as: /tmp/nm -sT -Pn -sV --version-light -p 2222 -oN nmap_2222.txt 10.5.0.1
+Nmap scan report for router.lan (10.5.0.1)
+Host is up (0.0026s latency).
+
+PORT     STATE SERVICE VERSION
+2222/tcp open  ssh     MikroTik RouterOS sshd (protocol 2.0)
+Service Info: OS: Linux; Device: router; CPE: cpe:/o:mikrotik:routeros
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Thu Dec 10 04:22:48 2026 -- 1 IP address (1 host up) scanned in 0.17 seconds
