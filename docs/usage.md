@@ -48,6 +48,8 @@ Cairn's project graph is stored in SQLite at `data/cairn/cairn.db`. The Compose 
 
 The worker container's workspace is also retained after a project completes because `dispatch.yaml` sets `container.completed_action: stop`. The stopped container is named `cairn-dispatch-<project_id>`. Cairn v0.2.1 can leave a stale worker container after a project is deleted, so copy important workspace files before deleting a project and remove the stale container manually if needed.
 
+When copying a workspace out with `docker cp`, note the snapshot contains `AGENTS.md` and `CLAUDE.md` (Kali CTF instructions for the worker, with an unfilled external-IP placeholder) plus a `.git` skeleton. Agent harnesses auto-load any `AGENTS.md`/`CLAUDE.md` found in their session tree as instructions, so after extracting, rename or remove those files (or extract outside agent-visible directories) — their directives apply to the worker container, not the host.
+
 Back up consistently:
 
 ```sh

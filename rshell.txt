@@ -1,3 +1,12 @@
+Added to reshell2.md §3 — explicit netcat option with whitelist:
+- Option B listener: rlwrap ncat -klvp 4444 --allow 88.196.188.170,15.235.234.186, plus a -e /bin/bash shell-per-connection variant.
+- -k rationale: listener survives the pre-flight probe; requires Nmap's ncat (already in rshell.txt:21), traditional netcat has no -k.
+- --allow notes: comma-separated IPs/CIDRs, --allowfile for long lists; covers Cairn host egress (church LAN hosts share it behind NAT — verify with curl -4 ifconfig.me) and the OVH box.
+- Alternative gate: per-source ufw rules on 4444 (valid because ncat is a host process, not a Docker-published port, per tests/fw.sh).
+§4 item 3 now points to §3 Options A/B.
+
+
+
 sudo apt-get update
 sudo apt-get install -y socat
 

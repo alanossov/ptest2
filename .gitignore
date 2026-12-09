@@ -4,3 +4,4 @@ data/ingest/*
 data/code/*
 data/cairn/*
 !data/**/.gitkeep
+proj_001-output/
