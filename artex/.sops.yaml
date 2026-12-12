@@ -1,0 +1,13 @@
+# Any ONE recipient decrypts.
+# Edit:    SOPS_AGE_KEY_FILE=/home/aleks/data/keys/impersonate-age.txt sops secrets/artex.enc.env
+# Decrypt: SOPS_AGE_KEY_FILE=... sops -d secrets/artex.enc.env > .env
+# (no key file → yubikey identities, PIN + touch)
+keys:
+  - &aleks_age age167h8xvkj23exp6vkls0a890zx4hjczgnu52lrha9cfx6v6j9x3eqggv9a8
+  - &yk1 age1yubikey1qf2kxvful0e6fn4a89cezultnfkzkrxq9amy0muuwfkdjahk5nrsyguzxw4
+  - &yk2 age1yubikey1qfq0pq3xpj0msmmxfe9qwjfjkv5nzhkl2xdglnen2jmtekj7w659smu676x
+
+creation_rules:
+  - path_regex: (^|/)secrets/[^/]+\.env$
+    key_groups:
+      - age: [*aleks_age, *yk1, *yk2]

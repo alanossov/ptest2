@@ -1,0 +1,124 @@
+# ARTEX v0.7.1 — standalone stack (no repo checkout needed).
+# Derived from upstream docker-compose.ghcr.yml @ v0.7.1, with:
+#   - every image pinned to an exact version (+ digest where safe)
+#   - all state in local bind mounts under ./ (see README.md)
+#
+#   docker compose --profile build-only pull   # also pulls per-task worker/proxy images
+#   docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-artex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-artex}
+      # SCRAM for all TCP connections; ARTEX's isolation self-test relies on it.
+      # Applied only when ./pgdata is first initialised.
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-artex} -d ${POSTGRES_DB:-artex}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Web console + API + orchestrator + recording MITM proxy.
+  artex:
+    image: ghcr.io/baarai/artex:0.7.1@sha256:4ff590c3234af26bfcfe0854456c5a99f19d66b81ba3c8853b3282a41f69c436
+    security_opt:
+      - "no-new-privileges:true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach a local LLM (e.g. Ollama) on the host
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artex-runner:
+        condition: service_healthy
+    networks:
+      - default
+      - runner-net
+    environment:
+      ARTEX_PG_HOST: postgres
+      ARTEX_PG_PORT: "5432"
+      ARTEX_PG_USER: ${POSTGRES_USER:-artex}
+      ARTEX_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      ARTEX_PG_DBNAME: ${POSTGRES_DB:-artex}
+      ARTEX_PG_SSLMODE: disable
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ARTEX_LLM_PROVIDER: ${ARTEX_LLM_PROVIDER:-}
+      ARTEX_LLM_MODEL: ${ARTEX_LLM_MODEL:-}
+      ARTEX_LLM_BASE_URL: ${ARTEX_LLM_BASE_URL:-}
+      ARTEX_LLM_PROXY: ${ARTEX_LLM_PROXY:-}
+      ARTEX_LLM_PRIVATE_ENDPOINTS: ${ARTEX_LLM_PRIVATE_ENDPOINTS:-}
+      ARTEX_JWT_KEY_DIR: /app/keys
+      ARTEX_SECRET_KEY: ${ARTEX_SECRET_KEY:-}
+      ARTEX_TRUSTED_PROXIES: ${ARTEX_TRUSTED_PROXIES:-}
+      ARTEX_UNTRUSTED_BOUNDARY: ${ARTEX_UNTRUSTED_BOUNDARY:-}
+      ARTEX_UPDATE_CHECK: ${ARTEX_UPDATE_CHECK:-}
+      ARTEX_NOISE_PROFILE: ${ARTEX_NOISE_PROFILE:-}
+      ARTEX_TARGET_USER_AGENT: ${ARTEX_TARGET_USER_AGENT:-}
+      ARTEX_DNS_RESOLVERS: ${ARTEX_DNS_RESOLVERS:-}
+      ARTEX_TASK_BUDGET_TOKENS: ${ARTEX_TASK_BUDGET_TOKENS:-}
+      ARTEX_TASK_BUDGET_TURNS: ${ARTEX_TASK_BUDGET_TURNS:-}
+      ARTEX_INTENT_BUDGET_TOKENS: ${ARTEX_INTENT_BUDGET_TOKENS:-}
+      ARTEX_INTENT_BUDGET_TURNS: ${ARTEX_INTENT_BUDGET_TURNS:-}
+      ARTEX_SANDBOX: ${ARTEX_SANDBOX:-required}
+      ARTEX_RUNNER_URL: http://artex-runner:8789
+      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
+    ports:
+      - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"   # web console
+      - "127.0.0.1:8788:8788"                       # recording proxy
+    volumes:
+      - ./data:/app/data   # tasks, transcripts, traffic index, evidence
+      - ./keys:/app/keys   # jwt.key + secret.key — losing secret.key = losing DB-sealed secrets
+      # Optional: custom skills (overrides built-in). Copy upstream skills/ here first.
+      # - ./skills:/app/skills
+    restart: unless-stopped
+
+  # Only service with docker.sock: spawns one worker + egress proxy per task.
+  artex-runner:
+    image: ghcr.io/baarai/artex-runner:0.7.1@sha256:2f5739db0e483ecbe79a38ab430e47a271619a76766f26e943ccbe1f8527a3dc
+    networks:
+      - runner-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data/tasks:/app/data/tasks
+      - ./data/egress-audit:/app/data/egress-audit
+    environment:
+      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
+      # Tag only (no digest): the runner looks these up by name in the local image store.
+      ARTEX_WORKER_IMAGE: ghcr.io/baarai/artex-worker:0.7.1
+      ARTEX_EGRESS_PROXY_IMAGE: ghcr.io/baarai/artex-egress-proxy:0.7.1
+      ARTEX_WORKSPACE_ROOT: /app/data/tasks
+      ARTEX_AUDIT_ROOT: /app/data/egress-audit
+      # Host paths for worker bind mounts; unset = runner auto-detects from its own mounts.
+      # ARTEX_HOST_WORKSPACE_ROOT: /abs/path/to/data/tasks
+      # ARTEX_HOST_AUDIT_ROOT: /abs/path/to/data/egress-audit
+      ARTEX_TASK_NET_PREFIX: artex-task-
+      ARTEX_EGRESS_NET: artex-egress-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$ARTEX_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Never run by compose; listed so `--profile build-only pull` fetches them.
+  artex-worker:
+    image: ghcr.io/baarai/artex-worker:0.7.1
+    profiles: ["build-only"]
+
+  artex-egress-proxy:
+    image: ghcr.io/baarai/artex-egress-proxy:0.7.1
+    profiles: ["build-only"]
+
+networks:
+  runner-net:
+    internal: true
+  egress-net:
+    name: artex-egress-net
+    driver: bridge

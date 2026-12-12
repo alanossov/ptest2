@@ -1,0 +1,6 @@
+# plaintext secrets (encrypted copy lives in secrets/artex.enc.env)
+/.env
+# ARTEX runtime state
+/pgdata/
+/data/
+/keys/
