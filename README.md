@@ -75,6 +75,10 @@ cd artex
 isops decrypt secrets/artex.enc.env > .env && chmod 600 .env
 mkdir -p pgdata data/tasks data/egress-audit keys
 docker compose --profile build-only pull
+# worker + egress-proxy aren't started by compose, so pull them explicitly too, or
+# the first task 404s (see artex/README.md troubleshooting):
+docker pull ghcr.io/baarai/artex-worker:0.7.1
+docker pull ghcr.io/baarai/artex-egress-proxy:0.7.1
 docker compose up -d
 docker compose logs artex | grep -i "setup token"   # first-run claim at :8787
 ```

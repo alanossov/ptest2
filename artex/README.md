@@ -69,6 +69,11 @@ isops edit secrets/artex.enc.env                                 # edit, then re
 ```bash
 mkdir -p pgdata data/tasks data/egress-audit keys
 docker compose --profile build-only pull   # all 5 images, incl. worker + egress proxy
+# The worker + egress-proxy are only used by the runner (not started by compose), so a
+# plain `docker compose pull` skips them and the first task fails with a 404 (see below).
+# Pull them explicitly to be safe:
+docker pull ghcr.io/baarai/artex-worker:0.7.1
+docker pull ghcr.io/baarai/artex-egress-proxy:0.7.1
 docker compose up -d
 docker compose ps                          # postgres, artex-runner, artex -> healthy/running
 curl -sS http://127.0.0.1:8787/api/health  # {"ok":true}
@@ -114,7 +119,9 @@ Don't bump `postgres:16` to a new major without a dump/restore.
 ## Troubleshooting
 
 - **`artex` restart loop with `self-test failed`**: `./data` or `./keys` is on a filesystem that ignores ownership. See "Local state" above.
-- **Tasks fail to start a worker**: `docker compose logs artex-runner`. Check that the worker/proxy images were pulled (`docker images | grep artex-`). If the runner can't map host paths, set `ARTEX_HOST_WORKSPACE_ROOT` / `ARTEX_HOST_AUDIT_ROOT` to the absolute paths of `./data/tasks` / `./data/egress-audit`.
+- **Task pauses with `No such image: ghcr.io/baarai/artex-worker:0.7.1` (or `...-egress-proxy`)** in `docker compose logs artex-runner`: the per-task images aren't in the host Docker store, so the runner can't start a worker, and ARTEX pauses the whole task (which cancels any in-flight worker runs — they show as `paused_by_orchestrator` / `context canceled`, not a model or rate-limit error). Fix: `docker pull ghcr.io/baarai/artex-worker:0.7.1 && docker pull ghcr.io/baarai/artex-egress-proxy:0.7.1`, then resume the task in the UI. The runner reads the image store fresh each time, so no restart is needed. Note the digest-pinned `artex`/`artex-runner` images show `<none>` for their tag in `docker images` — that's expected.
+- **Tasks fail to start a worker (other reasons)**: `docker compose logs artex-runner`. If the runner can't map host paths, set `ARTEX_HOST_WORKSPACE_ROOT` / `ARTEX_HOST_AUDIT_ROOT` to the absolute paths of `./data/tasks` / `./data/egress-audit`.
+- **Featherless 429 / throttling under load**: each worker is a separate LLM request (4 Featherless concurrency units each). Lower **System → Settings → "work agents per task"** (default 3) to 2 or 1. This is a UI setting, not an env var.
 - **Changed `POSTGRES_PASSWORD` after the first start**: it has no effect on an existing `./pgdata`. Change it in the DB with `ALTER USER artex PASSWORD '...'`, or wipe `./pgdata`.
 - **Lost the setup token**: `docker compose logs artex | grep -i "setup token"`. It's only needed before the first account is created.
 
